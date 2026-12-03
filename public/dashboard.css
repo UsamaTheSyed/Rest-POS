@@ -20,3 +20,22 @@
 .message-bubble,.message-day{flex-shrink:0}
 
 .thread-dot.bot{background:#5298c7}.thread-dot.active{background:#39815b}
+
+/* Table cards must remain visible despite the cashier receipt's main{display:none} rule. */
+@media print {
+  .dashboard:has(.qr-grid) { display:block; width:100%; max-width:none; padding:0; margin:0; background:#fff; color:#000; }
+  .dashboard:has(.qr-grid) .dashboard-sidebar,
+  .dashboard:has(.qr-grid) .dashboard-topbar,
+  .dashboard:has(.qr-grid) .dashboard-heading,
+  .dashboard:has(.qr-grid) #ops-error { display:none!important; }
+  .dashboard:has(.qr-grid) .dashboard-main,
+  .dashboard:has(.qr-grid) .dashboard-content { display:block!important; margin:0; padding:0; width:100%; max-width:none; overflow:visible; }
+  .dashboard .ops-panel:has(.qr-grid) { border:0; border-radius:0; padding:0; margin:0; overflow:visible; box-shadow:none; }
+  .dashboard .ops-panel:has(.qr-grid)>:not(.qr-grid) { display:none!important; }
+  .dashboard .qr-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8mm; }
+  .dashboard .qr-card { break-inside:avoid; page-break-inside:avoid; border:1px solid #bbb; border-radius:4mm; padding:6mm; text-align:center; color:#000; background:#fff; }
+  .dashboard .qr-card img { display:block; width:55mm; height:55mm; max-width:100%; object-fit:contain; margin:4mm auto; }
+  .dashboard .qr-card h3 { font-size:18pt; color:#000; }
+  .dashboard .qr-card p { font-size:11pt; color:#000; }
+  .dashboard .qr-card a,.dashboard .qr-card button { display:none!important; }
+}
