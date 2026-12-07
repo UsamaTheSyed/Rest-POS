@@ -187,3 +187,7 @@ Website requests appear as **Website** in **Customer orders** and existing POS n
 The owner can configure one storefront per restaurant. All configuration, menu images and requests are scoped to that restaurant. Configuration changes appear in Audit. Custom-domain mapping, multi-branch routing, delivery fees and online card payments are not part of this version. Website settings use the same SQLite database as the POS and need the same persistent hosting/backup arrangements.
 
 Website WhatsApp shortcut: in **Website → Ordering & contact**, set the optional **WhatsApp number** to the restaurant’s WhatsApp Business/bot number. Pakistani `03xx` numbers are normalised to `923xx`. The floating button opens that chat in a new tab and sits above the bag bar on mobile. Leave the number blank to hide the button; no WhatsApp API credentials are needed just to open a chat.
+
+### Demo operations data
+
+Owners can open **Settings → Load demo data** to add 12 labelled demo stock items, 24 stock movements, six staff profiles and seven days of attendance history. Three demo employees start clocked in. This runs once per restaurant and leaves existing records unchanged; it creates no login accounts, sales or customer messages. The live Render database is separate from a local database, so load the dataset from the deployed dashboard after deploying this feature. Choose a date range covering the past week in Attendance to see historical shifts.

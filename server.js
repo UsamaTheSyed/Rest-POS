@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openStore, fail } from './lib/store.js';
 import { bootstrapDemo } from './lib/bootstrap.js';
+import { seedDemoData } from './lib/demo-data.js';
 
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 export function createApp(store,config=process.env,sendFetch=fetch) {
@@ -153,6 +154,7 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
         if(route==='/api/attendance'&&req.method==='GET')return json(200,store.attendance(user,{from:url.searchParams.get('from')||undefined,to:url.searchParams.get('to')||undefined}));
         if(route==='/api/staff'&&req.method==='GET')return json(200,store.users(user));
         if(route==='/api/staff'&&req.method==='POST')return json(201,store.addUser(user,input));
+        if(route==='/api/demo-data'&&req.method==='POST')return json(200,seedDemoData(store,user));
         if(route==='/api/settings'&&req.method==='PATCH')return json(200,store.settings(user,input));
         if(route==='/api/reports'&&req.method==='GET')return json(200,store.report(user));
         if(route==='/api/audit'&&req.method==='GET')return json(200,store.audit(user));
