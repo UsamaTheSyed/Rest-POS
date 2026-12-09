@@ -164,7 +164,7 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
       const filename=path.resolve(root,'.'+decodeURIComponent(route==='/'?'/index.html':/^\/shop\/[a-z0-9-]{1,60}\/?$/.test(route)?'/restaurant.html':route));
       if(!filename.startsWith(root+path.sep))fail('Forbidden',403);
       const body=await readFile(filename);
-      res.setHeader('Content-Type',({'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','svg':'image/svg+xml'})[filename.split('.').pop()]||'application/octet-stream');
+      res.setHeader('Content-Type',({'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','svg':'image/svg+xml','otf':'font/otf'})[filename.split('.').pop()]||'application/octet-stream');
       res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:body);
     }catch(error){const status=error.status||(error.code==='ENOENT'?404:500);if(status===500)console.error('Request failed:',error.message);json(status,{error:status===500?'Internal server error':error.message});}
   });

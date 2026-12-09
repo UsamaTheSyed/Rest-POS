@@ -55,3 +55,11 @@
 @media(max-width:440px){.ember-ui .product-grid{grid-template-columns:minmax(0,1fr)}.ember-ui .product-image{height:170px}.ember-ui .product h3{font-size:15px}.ember-ui .product-bottom strong{font-size:16px}.ember-ui .categories button{min-width:72px}.ember-ui .promotion h2{font-size:25px}.ember-ui .promotion .eyebrow{font-size:8px}.ember-ui .promotion p{max-width:170px}.ember-ui .workspace header h1{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.ember-ui *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 }
+
+@font-face{font-family:'Nulshock';src:url('/fonts/nulshock-bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+@media screen{
+ .ember-ui .alyana-logo,.ember-ui .dashboard-sidebar .alyana-logo,.ember-ui .ops-nav .alyana-logo{font-family:'Nulshock','Segoe UI',sans-serif;font-weight:700;font-size:19px;letter-spacing:0;line-height:1.5;white-space:nowrap}
+ .ember-ui .auth-card .alyana-logo{font-size:25px}
+ @media(max-width:1250px) and (min-width:761px){.ember-ui .rail .alyana-logo{font-size:16px}}
+ @media(max-width:760px){.ember-ui .rail .alyana-logo{font-size:9px;white-space:normal;text-align:center;max-width:54px;line-height:1.8;letter-spacing:0}.ember-ui .auth-card .alyana-logo{font-size:21px}}
+}
