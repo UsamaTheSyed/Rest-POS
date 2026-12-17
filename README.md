@@ -32,7 +32,9 @@ Run `npm test` for calculation, persistence, authorization, menu creation, quant
 
 ## Inventory, staffing and attendance
 
-Owners can open **Operations > Inventory** to add stock items with units and low-stock thresholds. Receive stock, record usage/wastage, or enter a physical count with a reason. History records the staff member, change and balance; physical counts reject stale balances and repeated movement requests do not apply twice. Stock is manually maintained; sales do not yet consume ingredient recipes.
+Owners can open **Operations > Inventory** to add stock items with units and low-stock thresholds. Receive stock, record usage/wastage, or enter a physical count with a reason. History records the staff member, change and balance; physical counts reject stale balances and repeated movement requests do not apply twice. Owners can link ingredients in **Menu → Edit → Recipe per serving**. Enter quantities in inventory units (150 g = 0.15 kg). Empty recipes do not affect stock. POS orders deduct immediately, including unpaid orders. Customer requests deduct on acceptance. Insufficient stock blocks the order. Edits return removed portions using their recorded quantities and deduct additions using current recipes. Record waste separately for discarded food. Payment does not deduct again.
+
+Demo stock links to 13 default items on load or restart. These are sample portions using available demo ingredients. Review each recipe before use. Chocolate Brownie has no matching demo ingredients and remains unlinked.
 
 **Operations > Staffing** maintains names, job titles, optional phone numbers and active status for employees, including workers without a POS login. Existing POS accounts receive linked employee profiles automatically. **Staff accounts** still manages sign-in creation separately; marking a profile inactive does not revoke its POS login.
 
@@ -191,3 +193,9 @@ Website WhatsApp shortcut: in **Website → Ordering & contact**, set the option
 ### Demo operations data
 
 Owners can open **Settings → Load demo data** to add 12 labelled demo stock items, 24 stock movements, six staff profiles and seven days of attendance history. Three demo employees start clocked in. This runs once per restaurant and leaves existing records unchanged; it creates no login accounts, sales or customer messages. The live Render database is separate from a local database, so load the dataset from the deployed dashboard after deploying this feature. Choose a date range covering the past week in Attendance to see historical shifts.
+
+### Purchases, suppliers and expenses
+
+Owners can enter a supplier invoice under **Finance → Purchases**. Add each stock item once, using its inventory unit and the PKR price per unit. For new items received on this invoice, create the inventory item with zero opening quantity first. Saving receives stock immediately. Do not also record a manual receipt. Use the same supplier name for future invoices and a distinct reference for each invoice.
+
+**Suppliers** shows all-time balances. Record later payments against the relevant invoice. Entries document payments already made and do not initiate a transfer. **Expenses** records paid operating costs, such as wages, rent, and electricity. Monthly totals use payment dates and include supplier payouts separately from operating expenses. Outstanding invoices are excluded from paid totals. Existing stock movements have no inferred purchase costs.

@@ -138,6 +138,11 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
         const product=route.match(/^\/api\/menu\/(\d+)$/);
         if(product&&req.method==='PATCH')return json(200,store.updateProduct(user,Number(product[1]),input));
         if(product&&req.method==='DELETE')return json(200,store.deleteProduct(user,Number(product[1])));
+        if(route==='/api/finance'&&req.method==='GET')return json(200,store.finances(user));
+        if(route==='/api/purchases'&&req.method==='POST')return json(201,store.purchase(user,input));
+        if(route==='/api/supplier-payments'&&req.method==='POST')return json(201,store.supplierPayment(user,input));
+        if(route==='/api/expenses'&&req.method==='POST')return json(201,store.expense(user,input));
+        if(route==='/api/recipes'&&req.method==='GET')return json(200,store.recipes(user));
         if(route==='/api/inventory'&&req.method==='GET')return json(200,store.inventory(user));
         if(route==='/api/inventory'&&req.method==='POST')return json(201,store.addStock(user,input));
         const stock=route.match(/^\/api\/inventory\/(\d+)$/);
