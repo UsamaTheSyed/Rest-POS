@@ -1,3 +1,5 @@
+import {statement} from './lib/statements.js';
+import {reportPdf} from './lib/report-pdf.js';
 import {storefront} from './lib/storefront.js';
 import {languageConfig} from './lib/whatsapp-language.js';
 import {customerMessaging} from './lib/customer-messaging.js';
@@ -161,6 +163,14 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
         if(route==='/api/staff'&&req.method==='POST')return json(201,store.addUser(user,input));
         if(route==='/api/demo-data'&&req.method==='POST')return json(200,seedDemoData(store,user));
         if(route==='/api/settings'&&req.method==='PATCH')return json(200,store.settings(user,input));
+        if((route==='/api/statements'||route==='/api/statements.pdf')&&req.method==='GET'){
+          const report=statement(store,user,Object.fromEntries(url.searchParams));
+          if(route==='/api/statements')return json(200,report);
+          const pdf=await reportPdf(report);
+          res.writeHead(200,{'Content-Type':'application/pdf','Cache-Control':'private, no-store',
+            'Content-Disposition':`attachment; filename="Alyana-${report.type}-${report.from}-${report.to}.pdf"`});
+          return res.end(pdf);
+        }
         if(route==='/api/reports'&&req.method==='GET')return json(200,store.report(user));
         if(route==='/api/audit'&&req.method==='GET')return json(200,store.audit(user));
         fail('API endpoint not found',404);
