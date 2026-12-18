@@ -27,6 +27,9 @@ test('paid receipts queue once, never on kitchen steps or unpaid orders',t=>{
   assert.equal(c.status(u).jobs.length,2);
   const {job}=c.agent(token,next);
   assert.ok(job.lines.includes('Counter Cafe'));
+  assert.equal(job.rows[0].left,'Counter Cafe');
+  assert.equal(job.rows.find(r=>r.kind==='total').right,'Rs. 590.00');
+  assert.equal(job.rows.find(r=>r.kind==='heading').right,'PAID');
   assert.ok(job.lines.includes('The Classic Smash'));
   assert.ok(job.lines.includes('TOTAL  Rs. 590.00'));
   assert.ok(c.agent(token,next).job.lines.includes('Card (external terminal)'));

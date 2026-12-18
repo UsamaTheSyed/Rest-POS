@@ -22,7 +22,7 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
   const publicAttempts=new Map();
   const attempts=new Map();
   const server=http.createServer(async(req,res)=>{
-    const json=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
+    const json=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');
     res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: https://images.unsplash.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     try{
@@ -101,7 +101,9 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
         if(route==='/api/counter'&&req.method==='POST')return json(200,store.counter.configure(user,input.action));
         if(route==='/api/counter-helper'&&req.method==='GET'){
           if(user.role!=='owner')fail('Owner access required',403);
-          const script=await readFile(new URL('./AlyanaCounter.ps1',import.meta.url));
+          const template=await readFile(new URL('./AlyanaCounter.ps1',import.meta.url),'utf8');
+          const logo=await readFile(path.join(root,'alyana-receipt.png'));
+          const script=template.replace('__RECEIPT_PNG__',logo.toString('base64'));
           res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="AlyanaCounter.ps1"','Cache-Control':'no-store'});
           return res.end(script);
         }
@@ -191,7 +193,7 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
       const filename=path.resolve(root,'.'+decodeURIComponent(route==='/'?'/index.html':/^\/shop\/[a-z0-9-]{1,60}\/?$/.test(route)?'/restaurant.html':route));
       if(!filename.startsWith(root+path.sep))fail('Forbidden',403);
       const body=await readFile(filename);
-      res.setHeader('Content-Type',({'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','svg':'image/svg+xml','otf':'font/otf'})[filename.split('.').pop()]||'application/octet-stream');
+      res.setHeader('Content-Type',({'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','png':'image/png','svg':'image/svg+xml','otf':'font/otf'})[filename.split('.').pop()]||'application/octet-stream');
       res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:body);
     }catch(error){const status=error.status||(error.code==='ENOENT'?404:500);if(status===500)console.error('Request failed:',error.message);json(status,{error:status===500?'Internal server error':error.message});}
   });

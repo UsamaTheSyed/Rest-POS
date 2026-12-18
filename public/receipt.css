@@ -1,0 +1,23 @@
+.receipt-wrap{width:100%;min-width:0}
+.receipt-page .receipt{font:11px/1.3 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;color:#000;max-width:360px;overflow-wrap:anywhere}
+.receipt-logo{display:block;width:40%;height:auto;filter:grayscale(1) brightness(.62) contrast(12);margin:6px auto 10px;text-align:center}
+.slip-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;break-inside:avoid}
+.slip-row span+span{text-align:right;white-space:nowrap}
+.slip-name,.slip-small,.slip-thanks,.slip-center{justify-content:center;text-align:center}
+.slip-name,.slip-heading,.slip-item,.slip-thanks,.slip-total{font-weight:700}
+.slip-name,.slip-heading,.slip-item{font-size:12px}
+.slip-rule,.slip-dash{border-top:1.5px solid #000;margin:5px 0}
+.slip-dash{border-top:1px dashed #000}
+.slip-small,.slip-detail,.slip-columns{font-size:10px}
+.slip-total{font-size:16px}
+.slip-item,.slip-columns{display:grid;grid-template-columns:minmax(0,1fr) 28% 30%;gap:3px;padding:2px 0}
+.slip-item span:nth-child(2){font-size:.88em;font-weight:400}
+.slip-item span+span,.slip-columns span+span{white-space:normal;overflow-wrap:anywhere}
+.slip-detail,.slip-thanks{margin-bottom:3px}
+@media print{
+  @page{margin:3mm}
+  .receipt-page .receipt{width:100%;max-width:72mm;margin:0;padding:0;font-size:8pt}
+  .slip-total{font-size:11pt}
+  .slip-heading,.slip-name,.slip-item{font-size:8.5pt}
+  .slip-small,.slip-detail,.slip-columns{font-size:7pt}
+}
