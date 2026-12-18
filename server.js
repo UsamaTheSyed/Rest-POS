@@ -92,7 +92,19 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
           }
           fail('Not found',404);
         }
+        if(route==='/api/counter-agent'&&req.method==='POST'){
+          const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');
+          return json(200,store.counter.agent(bearer?.[1]||'',input));
+        }
         const user=store.session(token);if(!user)fail('Please sign in',401);
+        if(route==='/api/counter'&&req.method==='GET')return json(200,store.counter.status(user));
+        if(route==='/api/counter'&&req.method==='POST')return json(200,store.counter.configure(user,input.action));
+        if(route==='/api/counter-helper'&&req.method==='GET'){
+          if(user.role!=='owner')fail('Owner access required',403);
+          const script=await readFile(new URL('./AlyanaCounter.ps1',import.meta.url));
+          res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="AlyanaCounter.ps1"','Cache-Control':'no-store'});
+          return res.end(script);
+        }
         if(route==='/api/website-settings'&&req.method==='GET')return json(200,website.settings(user));
         if(route==='/api/website-settings'&&req.method==='PUT')return json(200,website.save(user,input));
         const imageRoute=route.match(/^\/api\/menu-images\/([a-f0-9-]{36})$/);

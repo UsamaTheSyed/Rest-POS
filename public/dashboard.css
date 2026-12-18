@@ -80,3 +80,13 @@
 .reports-panel .module-heading{padding:20px 0;border-top:1px solid #ebe5f6}
 .reports-panel .ledger-metrics{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 #report-error{color:#ae3428}
+
+#counter-panel :is(p,ol){margin:14px 0;font-size:14px;line-height:1.7;color:#55486d}
+#counter-panel ol{padding-left:22px}
+#counter-panel a{color:#5631b8;text-decoration:underline}
+#counter-panel #counter-status{font-size:14px;color:#543496;overflow-wrap:anywhere}
+#counter-panel #counter-key:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:18px 0;padding:16px;background:#f4f1ff;border-radius:12px}
+#counter-key label{display:grid;gap:6px;flex:1;min-width:0}
+#counter-key input{width:100%}
+#counter-actions{flex-wrap:wrap}
+#counter-history{overflow:auto}
