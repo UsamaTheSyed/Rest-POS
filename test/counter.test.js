@@ -73,3 +73,28 @@ test('helper polls using only its printer key and cannot access POS settings',as
   assert.equal(script.status,200);
   assert.match(await script.text(),/StandardPrintController/);
 });
+
+test('Pay Now selects exactly one print path, including retries and recovery',async t=>{
+  const {s,u,c,login,order}=setup(t);
+  const server=createApp(s,{});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.address().port+'/api/';
+  const headers={cookie:'ember_session='+s.login(login).token,'content-type':'application/json'};
+  async function submit(data){
+    const r=await fetch(base+'orders',{method:'POST',headers,body:JSON.stringify(data)});
+    assert.equal(r.status,201);
+    return r.json();
+  }
+  const paid={...order,payment:'Cash'};
+  assert.equal((await submit(paid)).receiptPrinter,'browser');
+  assert.equal((await submit({...order,requestKey:'unpaid'})).receiptPrinter,undefined);
+  assert.equal((await submit({...paid,orderDate:'2024-01-01',requestKey:'past'})).receiptPrinter,undefined);
+  c.configure(u,'enable');
+  const card={...paid,payment:'Card (external terminal)',requestKey:'card'};
+  assert.equal((await submit(card)).receiptPrinter,'counter');
+  assert.equal((await submit(card)).receiptPrinter,'counter');
+  const recovered=await fetch(base+'order-request?key=card',{headers});
+  assert.equal((await recovered.json()).order.receiptPrinter,'counter');
+  assert.equal(c.status(u).jobs.length,1);
+});

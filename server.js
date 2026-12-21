@@ -20,6 +20,12 @@ const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 export function createApp(store,config=process.env,sendFetch=fetch) {
   const ordering=customerOrdering(store),bot=whatsappBot(store,ordering,config,sendFetch),messaging=customerMessaging(store,config,sendFetch);
   const website=storefront(store,ordering);
+  // Select one print path using the job created in the payment transaction.
+  function checkoutResult(order){
+    if(!order || order.paymentStatus!=='paid' || order.backdated)return order;
+    const job=store.db.prepare('SELECT id FROM counter_jobs WHERE order_id=?').get(order.id);
+    return {...order,receiptPrinter:job?'counter':'browser'};
+  }
   let webhookQueue=Promise.resolve();
   const publicAttempts=new Map();
   const attempts=new Map();
@@ -144,8 +150,8 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
         if(route==='/api/menu'&&req.method==='GET')return json(200,store.menu(user));
         if(route==='/api/menu'&&req.method==='POST')return json(201,store.addProduct(user,input));
         if(route==='/api/orders'&&req.method==='GET')return json(200,store.orders(user));
-        if(route==='/api/orders'&&req.method==='POST')return json(201,store.createOrder(user,input));
-        if(route==='/api/order-request'&&req.method==='GET')return json(200,{order:store.orderByKey(user,url.searchParams.get('key')||'')});
+        if(route==='/api/orders'&&req.method==='POST')return json(201,checkoutResult(store.createOrder(user,input)));
+        if(route==='/api/order-request'&&req.method==='GET')return json(200,{order:checkoutResult(store.orderByKey(user,url.searchParams.get('key')||''))});
         const order=route.match(/^\/api\/orders\/(\d+)$/);
         if(order&&req.method==='GET')return json(200,store.getOrder(user,Number(order[1])));
         if(order&&req.method==='PATCH')return json(200,store.editOrder(user,Number(order[1]),input));

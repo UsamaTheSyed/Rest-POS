@@ -4,7 +4,12 @@ import {menuImageUrl} from './menu-image.js';
 import {money} from './model.js';
 import {parseQuantity,MAX_QUANTITY} from './cart.js';
 import {api,authenticate,html} from './api.js';
+import {printCheckout} from './print-receipt.js';
 let menu=[],context;
+function printPaidOrder(order){
+  // Printing errors must never retry a completed payment.
+  printCheckout(context.restaurant.name,order).catch(()=>toast('Payment saved. Reprint from Orders → Paid → Receipt.'));
+}
 const totals=cart=>{const cents=cart.reduce((s,p)=>s+Math.round(p.price*100)*p.qty,0);const tax=Math.round(cents*(context?.restaurant.tax_bps||0)/10000);return {subtotal:cents/100,tax:tax/100,total:(cents+tax)/100};};
 const icons={grid:'▦',orders:'▤',board:'▣',chart:'◷',settings:'⚙',burger:'🍔',chicken:'🍗',sides:'🍟',drinks:'🥤',desserts:'🍰',deals:'✦'};
 let category='All items',query='',cart=[],orderType='Dine-in',view=new URLSearchParams(location.search).has('display')?'display':'pos',tab='menu';
@@ -87,6 +92,7 @@ function checkout(mode='later'){
       const order=await api('/orders','POST',payload);orders=orders.filter(o=>o.id!==order.id);orders.push(order);cart=[];
       for(const key of ['ember-note','ember-customer','ember-pending','ember-cart','ember-phone','ember-updates'])sessionStorage.removeItem(key);
       dialog.close();if(order.paymentStatus==='unpaid'){tab='orders';orderFilter='unpaid';}render();toast(order.backdated?`Past order #${order.id} saved for ${payload.orderDate}.`:`Order #${order.id} sent to the kitchen${order.paymentStatus==='unpaid'?' · Payment due':''}.`);
+      printPaidOrder(order);
     }catch(e){
       if(e.status&&e.status<500){delete pending.payload;if(picker)picker.disabled=false;sessionStorage.setItem('ember-pending',JSON.stringify(pending));}
       dialog.querySelector('#payment-error').textContent=e.message;button.disabled=false;dialog.querySelector('.close').disabled=false;
@@ -123,7 +129,7 @@ async function start(){
   if(context.user.role==='kitchen'){location.href='/operations.html';return;}
   if(view!=='display'){
     let pending;try{pending=JSON.parse(sessionStorage.getItem('ember-pending')||'null');}catch{}
-    if(pending?.key){const recovered=await api('/order-request?key='+encodeURIComponent(pending.key));if(recovered.order){for(const key of ['ember-note','ember-customer','ember-pending','ember-cart','ember-phone','ember-updates'])sessionStorage.removeItem(key);toast('Recovered saved order #'+recovered.order.id+' after reconnect.');}}
+    if(pending?.key){const recovered=await api('/order-request?key='+encodeURIComponent(pending.key));if(recovered.order){for(const key of ['ember-note','ember-customer','ember-pending','ember-cart','ember-phone','ember-updates'])sessionStorage.removeItem(key);toast('Recovered saved order #'+recovered.order.id+' after reconnect.');printPaidOrder(recovered.order);}}
   }
   menu=(await api('/menu')).filter(p=>p.available);
   orders=(await api('/orders')).reverse();

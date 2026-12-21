@@ -21,3 +21,9 @@
   .slip-heading,.slip-name,.slip-item{font-size:8.5pt}
   .slip-small,.slip-detail,.slip-columns{font-size:7pt}
 }
+.checkout-receipt{display:none}
+@media print{
+  body.index-page:has(>.checkout-receipt){display:block!important;overflow:visible!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:white!important}
+  body.index-page:has(>.checkout-receipt)>:not(.checkout-receipt){display:none!important}
+  body.index-page>.checkout-receipt{display:block!important;width:100%;margin:0;padding:0}
+}
