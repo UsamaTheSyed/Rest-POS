@@ -77,10 +77,10 @@ Install dependencies with `npm ci` before starting. Render **Build Command** mus
 ### Table QR ordering
 
 1. Set `PUBLIC_BASE_URL` in Render to the full deployed HTTPS URL (for example `https://your-pos.onrender.com`), then redeploy.
-2. Open **Operations → Customer orders** as owner. Create a table with a label such as **Table 04**.
+2. Open **Operations → Online Orders** as owner. Create a table with a label such as **Table 04**.
 3. Use **Print table cards**, or open its QR image. Test each printed code on a phone before placing it on the table.
 4. Customers scan without signing in, select quantities, add notes, and send a request. The table is assigned by the server; customers cannot select another table by editing the submitted JSON.
-5. Owners/cashiers open **Customer orders**, click **Refresh requests**, verify the request and **Accept and send to kitchen** or **Reject**. Acceptance creates one unpaid POS order. Collect payment through the existing POS flow later.
+5. Owners/cashiers open **Online Orders**, click **Refresh requests**, verify the request and **Accept and send to kitchen** or **Reject**. Acceptance creates one unpaid POS order. Collect payment through the existing POS flow later.
 
 A table link is shareable, not proof that the customer is physically present. Staff acceptance is required. Disable a code to invalidate printed/shared copies. Public menus expose only available products and their restaurant's images, not staff accounts or other orders. Requests have a rate limit and a pending-queue limit. Public request retries and staff acceptance are idempotent. If prices or availability change before acceptance, reject the request and ask the customer to resubmit with the updated menu.
 
@@ -92,7 +92,7 @@ Configure these variables privately in Render (never commit tokens):
 
 | Variable | Value |
 | --- | --- |
-| `WHATSAPP_RESTAURANT_ID` | Restaurant ID shown in **Customer orders** |
+| `WHATSAPP_RESTAURANT_ID` | Restaurant ID shown in **Online Orders** |
 | `WHATSAPP_PHONE_NUMBER_ID` | Meta Cloud API business phone number ID, not the phone number itself |
 | `WHATSAPP_ACCESS_TOKEN` | Valid server-side access token authorized to send messages for that phone number |
 | `WHATSAPP_APP_SECRET` | Meta app secret used to verify webhook signatures |
@@ -166,7 +166,7 @@ Google currently lists a free API tier for Gemini 3.5 Flash-Lite. Availability a
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 | `WHATSAPP_LLM_DAILY_LIMIT` | `100` (optional local cap; default 100 calls per restaurant per UTC day) |
 
-3. **Operations → Customer orders** displays `English / Roman Urdu assistant: Gemini configured (live test required)`. This indicates settings are present, not that the key has been verified.
+3. **Operations → Online Orders** displays `English / Roman Urdu assistant: Gemini configured (live test required)`. This indicates settings are present, not that the key has been verified.
 4. Test `menu dikhao`, then `mujhe do classic smash chahiye` (use an actual menu item). Reply to the service/name/address questions, review the complete quote, and send CONFIRM only if correct. Test `kisi banday se baat karni hai` to verify staff handoff. Test with fictional customer details first.
 
 Data use: enabling this feature sends the current customer text, a limited menu list, and any current structured order draft to Google. Sender phone metadata, staff conversations, order history, prices and API secrets are not included in the prompt. Obvious phone numbers/emails in text are redacted, but this is **not anonymization**: customer names, addresses and other personal details can still be present. Google says free-tier inputs/outputs may be used to improve its products. Review the provider terms and your customer-data requirements before enabling it for real customers; do not send confidential or sensitive information to the free service. The welcome message discloses cloud-AI interpretation when enabled. [Google data-use terms](https://ai.google.dev/gemini-api/terms)
@@ -197,7 +197,7 @@ A customer-facing storefront is available alongside the POS, with no new build c
 
 Websites are disabled by default. Menu names, categories, prices, availability, tags and uploaded images come from the restaurant's POS menu; there is no second catalog to maintain. New page loads read the current menu and the server verifies prices and availability again on submission. The storefront supports category/search filters, product details, an editable cart with typed quantities, local Pakistani phone normalization, delivery-area checks, optional WhatsApp tracking consent, idempotent order requests and private tracking links. The last tracking link is saved in that browser. Menu photos must be the restaurant's own or appropriately licensed.
 
-Website requests appear as **Website** in **Customer orders** and existing POS notifications. Staff accept/reject them; accepted requests become unpaid kitchen orders and use existing progress tracking. WhatsApp updates require the existing WhatsApp configuration. No payment gateway is included: payment is due on delivery or pickup. Delivery has no additional fee in this version. Hours are display text, not an automatic opening schedule; disable the website when unable to accept requests. Disabled sites reject public menu/image access and new requests, while existing private order tracking remains available.
+Website requests appear as **Website** in **Online Orders** and existing POS notifications. Staff accept/reject them; accepted requests become unpaid kitchen orders and use existing progress tracking. WhatsApp updates require the existing WhatsApp configuration. No payment gateway is included: payment is due on delivery or pickup. Delivery has no additional fee in this version. Hours are display text, not an automatic opening schedule; disable the website when unable to accept requests. Disabled sites reject public menu/image access and new requests, while existing private order tracking remains available.
 
 The owner can configure one storefront per restaurant. All configuration, menu images and requests are scoped to that restaurant. Configuration changes appear in Audit. Custom-domain mapping, multi-branch routing, delivery fees and online card payments are not part of this version. Website settings use the same SQLite database as the POS and need the same persistent hosting/backup arrangements.
 

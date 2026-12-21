@@ -9,7 +9,7 @@ import {inventoryView,teamView} from './team-stock.js';
 import {menuImageUrl,validateImageFile,readImageFile} from './menu-image.js';
 import {api,authenticate,html} from './api.js';
 import {money} from './model.js';
-const sectionNames={ordering:'Customer orders',messages:'WhatsApp inbox',kitchen:'Kitchen',menu:'Menu',inventory:'Inventory',purchases:'Purchases',suppliers:'Suppliers',expenses:'Expenses',employees:'Staffing',attendance:'Attendance',staff:'Staff accounts',reports:'Reports',settings:'Settings',audit:'Audit'};
+const sectionNames={ordering:'Online Orders',messages:'WhatsApp inbox',kitchen:'Kitchen',menu:'Menu',inventory:'Inventory',purchases:'Purchases',suppliers:'Suppliers',expenses:'Expenses',employees:'Staffing',attendance:'Attendance',staff:'Staff accounts',reports:'Reports',settings:'Settings',audit:'Audit'};
 const requestedSection=new URLSearchParams(location.search).get('section');
 let context,section=Object.hasOwn(sectionNames,requestedSection)?requestedSection:'kitchen',poll;
 const attendanceRange={};
