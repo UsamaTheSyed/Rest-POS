@@ -65,3 +65,35 @@ test('HTTP supports creating unpaid orders, printable bills and collecting later
   const bill=await (await fetch(base+'/api/orders/'+saved.id,{headers})).json();assert.equal(bill.paidAt,null);
   const result=await fetch(base+`/api/orders/${saved.id}/payment`,{method:'POST',headers,body:JSON.stringify({payment:'Cash',expectedTotal:590})});assert.equal(result.status,200);assert.equal((await result.json()).paymentStatus,'paid');
 });
+
+test('past payments use the selected Pakistan day without live dispatch or duplicate receipts',t=>{
+  const {store,owner}=fixture(t);
+  const {token}=store.counter.configure(owner,'enable');
+  for(const type of ['Dine-in','Takeaway','Delivery']){
+    const input={...order(type),orderDate:'2024-02-29',payment:'Cash',customerPhone:'923000000000',whatsappUpdates:true};
+    const saved=store.createOrder(owner,input);
+    assert.equal(saved.backdated,true);
+    assert.equal(saved.status,'served');
+    assert.equal(saved.whatsappUpdates,false);
+    assert.equal(saved.date,saved.paidAt);
+    assert.equal(store.createOrder(owner,input).id,saved.id);
+    assert.throws(()=>store.createOrder(owner,{...input,orderDate:'2024-02-28'}),/different order/);
+  }
+  assert.equal(store.report(owner)[0].date,'2024-02-29');
+  assert.equal(store.report(owner)[0].orders,3);
+  assert.equal(store.counter.agent(token,{action:'next',printer:'Test'}).job,null);
+});
+test('past unpaid orders settle today, and invalid or unauthorized dates are rejected',t=>{
+  const {store,owner}=fixture(t);
+  for(const orderDate of ['2099-01-01','2025-02-29','2020-04-31','',null,123]){
+    assert.throws(()=>store.createOrder(owner,{...order(),orderDate}),/valid date/);
+  }
+  const input={...order(),orderDate:'2020-01-01'};
+  assert.throws(()=>store.createOrder({...owner,role:'cashier'},input),/owners/);
+  const saved=store.createOrder(owner,input);
+  assert.equal(store.report(owner).length,0);
+  const edited=store.editOrder(owner,saved.id,{items:input.items,expectedRevision:0,expectedTotal:590,note:'Updated'});
+  assert.equal(edited.status,'served');
+  const paid=store.collectPayment(owner,saved.id,{payment:'Cash',expectedTotal:590,expectedRevision:1});
+  assert.equal(store.report(owner)[0].date,new Date(Date.parse(paid.paidAt)+18000000).toISOString().slice(0,10));
+});

@@ -11,6 +11,19 @@ npm start
 
 Open http://localhost:3000 and create the restaurant owner account from the server computer. There are no default credentials. The digital menu board is at http://localhost:3000/?display=1 and operations at http://localhost:3000/operations.html.
 
+## Persistent storage for a single demo service
+
+With no database URL, the server uses the local SQLite file in DATA_DIR. On Render Free this file can disappear on restart. For durable storage use a dedicated PostgreSQL database for this installation.
+
+1. Before changing the live service, preserve any existing records. A new Render deployment cannot read the previous instance's temporary SQLite file. Do not deploy while the only copy of important records is on that instance.
+2. Set DATABASE_URL privately to the PostgreSQL connection URI. Use the same database and branch for subsequent deployments. Set REQUIRE_POSTGRES=1 so a missing URL stops startup. Remote connections require verified TLS.
+3. If you have an existing current-version SQLite database to import, stop writes and use a consistent backup. On the machine holding the backup, set DATABASE_URL securely and run `node server.js --import-sqlite path/to/ember.sqlite` before the first hosted startup. The import reads the source without modifying it and refuses to replace an initialized target. It includes staff accounts and sessions. Never publish the backup or connection string.
+4. For a new empty hosted demo, configure the initial owner using DEMO_BOOTSTRAP and INITIAL_* as described below. Keep Load demo data unused for manual entry. After startup verify the PostgreSQL connection log, sign in, save a test record and check it again after restarting. Back up PostgreSQL separately.
+
+PostgreSQL holds the durable records in alyana_records and a commit revision in alyana_state. SQLite runs the POS queries on an in-memory working copy. A write waits for PostgreSQL confirmation. If the commit fails or another instance writes a newer revision, the service stops accepting changes and exits to reload. Use one instance only. Pause traffic during deploys. The entire dataset including menu images must fit in memory, and remote writes block the server while waiting for confirmation. This design targets small demos. It does not provide offline operation or multiple concurrent server replicas.
+
+To run the PostgreSQL integration tests, set POS_TEST_DATABASE_URL to an isolated local test database with permission to create schemas and run `npm test`.
+
 ## Menu and orders
 
 Sign in as owner, click **Manage menu** (or **Operations → Menu**), and complete **Add menu item**. Enter the item name, choose or type a category, enter the PKR price, optionally add a description and badge, then select availability and submit. Use the Deals category for combos. Optionally upload a JPG, PNG or WebP image up to 2 MB and review its preview before saving. Photos are stored in SQLite with the menu and appear in the POS, cart, and digital menu board. New dishes without photos use a local neutral illustration. Uploaded images on Render Free are temporary and are lost with the ephemeral database. Owners can also change prices and availability in the menu table.

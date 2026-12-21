@@ -12,7 +12,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openStore, fail } from './lib/store.js';
 import { bootstrapDemo } from './lib/bootstrap.js';
-import { seedDemoData } from './lib/demo-data.js';
+import { seedDemoData,installDemoSchema } from './lib/demo-data.js';
+import {durableDatabase} from './lib/persistence.js';
+import {DatabaseSync} from 'node:sqlite';
 
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 export function createApp(store,config=process.env,sendFetch=fetch) {
@@ -200,16 +202,45 @@ export function createApp(store,config=process.env,sendFetch=fetch) {
   let worker;server.on('listening',()=>{worker=setInterval(()=>messaging.flush().catch(()=>console.error('Customer message worker failed')),5000);worker.unref();});server.on('close',()=>clearInterval(worker));
   return server;
 }
+export function postgresApp(url,config=process.env,source){
+  const persistence=durableDatabase(url);
+  try{
+    const store=openStore(':memory:',persistence.db);
+    installDemoSchema(store.db);
+    const server=createApp(store,config);
+    const restored=persistence.start(source);
+    return {store,server,persistence,restored};
+  }catch(error){persistence.db.close();throw error;}
+}
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const data=path.resolve(process.env.DATA_DIR||'data');await mkdir(data,{recursive:true});
-  const store=openStore(path.join(data,'ember.sqlite'));
+  let store,server;
   try {
+    const url=process.env.DATABASE_URL;
+    if(process.argv[2]==='--import-sqlite'){
+      if(!url||!process.argv[3])throw Error('Provide DATABASE_URL and a SQLite file path');
+      const source=new DatabaseSync(process.argv[3],{readOnly:true});
+      source.exec('BEGIN');
+      const imported=postgresApp(url,{},source);
+      console.log('Imported records:',imported.restored);
+      source.close();imported.store.db.close();process.exit(0);
+    }
+    if(url){
+      const app=postgresApp(url);
+      ({store,server}=app);
+      console.log('PostgreSQL connected. Records restored:',app.restored);
+      setInterval(()=>{if(app.persistence.failed)process.exit(1);},1000).unref();
+    }else{
+      if(process.env.REQUIRE_POSTGRES==='1'||url!==undefined)throw Error('DATABASE_URL is required');
+      store=openStore(path.join(data,'ember.sqlite'));
+      server=createApp(store);
+    }
     if (bootstrapDemo(store)) console.log('Demo restaurant initialized. Sign in using the configured account.');
   } catch (error) {
-    store.db.close();
-    console.error('Startup setup failed:', error.message);
+    store?.db.close();
+    console.error('Startup failed:',error.code==='ERR_INVALID_URL'?'Invalid DATABASE_URL':error.message);
     process.exit(1);
   }
-  const server=createApp(store);server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log(`Ember POS: http://localhost:${process.env.PORT||3000}`));
+  server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log(`Alyana POS: http://localhost:${process.env.PORT||3000}`));
   for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.db.close();process.exit(0);}));
 }
